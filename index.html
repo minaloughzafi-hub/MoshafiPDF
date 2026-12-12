@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مصحفي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.json">
+<style>
+body{--bg:#f5f1e6;--bar:#0f5132;--bt:#ecfdf5;--card:#fffdf6;--tx:#1f2937;--mu:#6b7280;--ac:#0f766e;--pf:none;--bl:multiply}
+body[data-t=sepia]{--bg:#e9dcc0;--card:#f4ead2;--pf:sepia(.45) brightness(.97)}
+body[data-t=night]{--bg:#0a0a0a;--bar:#052e21;--card:#171717;--tx:#e5e5e5;--mu:#9ca3af;--ac:#34d399;--pf:invert(1) hue-rotate(180deg) brightness(.88);--bl:normal}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* المكتبة */
+#lib header{background:var(--bar);color:var(--bt);padding:18px 16px}
+#lib h1{margin:0;font-size:24px}#lib header p{margin:4px 0 0;opacity:.8;font-size:14px}
+#books{flex:1;overflow:auto;padding:14px}
+.book{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 4px #0002}
+.book .i{flex:1;min-width:0}.book b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book small{color:var(--mu)}
+.bar{height:6px;background:#8883;border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.book .x{color:#dc2626;font-size:20px;padding:6px}
+#empty{text-align:center;color:var(--mu);margin-top:60px;line-height:2}
+.add{margin:0 14px 14px;background:var(--ac);color:#fff;border-radius:14px;padding:16px;font-weight:700;font-size:17px;text-align:center;display:block}
+body[data-t=night] .add{color:#052e21}
+input[type=file]{display:none}
+.th{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;color:var(--bt);font-size:22px}
+/* القارئ */
+#top{background:var(--bar);color:var(--bt);display:flex;align-items:center;gap:8px;padding:8px 10px}
+#top .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#pg{font-size:14px;opacity:.9}
+#stage{flex:1;min-height:0;overflow:auto;display:flex;background:var(--bg)}
+#wrap{position:relative;margin:auto;flex:none}
+#cv{display:block;filter:var(--pf);background:#fff}
+#hl{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:var(--bl);pointer-events:none}
+.hlmode #hl{pointer-events:auto;touch-action:none}
+#bot{background:var(--bar);color:var(--bt);padding:6px 8px}
+#nav{display:flex;align-items:center;gap:8px}
+#nav button{padding:8px 12px;border-radius:10px;background:#ffffff1f}
+#sl{flex:1;accent-color:#fde68a}
+#tools{display:flex;gap:4px;justify-content:space-between;margin-top:4px}
+#tools button{flex:1;padding:8px 0;border-radius:10px;font-size:18px}
+#tools button.on{background:#fde68a;color:#3b2f00}
+#cols{display:flex;gap:10px;justify-content:center;padding:6px 0}
+#cols i{width:28px;height:28px;border-radius:50%;border:3px solid transparent}
+#cols i.on{border-color:#fff}
+/* لوحة */
+#sheet{position:absolute;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:9}
+#sp{background:var(--card);width:100%;max-height:75%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#sp h3{margin:0 0 10px}
+.go{display:flex;gap:8px;margin-bottom:12px}
+.go input{flex:1;padding:10px;border-radius:10px;border:1px solid #8886;background:var(--bg);color:var(--tx);font:inherit}
+.go button,.pill{background:var(--ac);color:#fff;border-radius:10px;padding:10px 16px}
+body[data-t=night] .go button,body[data-t=night] .pill{color:#052e21}
+.bm{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #8883}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row2 button{border:1px solid #8886;border-radius:10px;padding:9px 12px}
+#toast{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:20}
+</style>
+</head>
+<body data-t="day">
+
+<section class="scr" id="lib">
+  <header><h1>📖 مصحفي</h1><p>اقرأ القرآن من ملفات PDF بدون إعلانات</p><button class="th" id="th1">🌓</button></header>
+  <div id="books"></div>
+  <label class="add">＋ إضافة ملف PDF<input type="file" id="file" accept="application/pdf,.pdf"></label>
+</section>
+
+<section class="scr" id="rd" hidden>
+  <div id="top"><button id="back">➜</button><span class="t" id="ttl"></span><span id="pg"></span></div>
+  <div id="stage"><div id="wrap"><canvas id="cv"></canvas><canvas id="hl"></canvas></div></div>
+  <div id="bot">
+    <div id="cols" hidden></div>
+    <div id="nav"><button id="prev">السابق</button><input type="range" id="sl" min="1" max="1" value="1"><button id="next">التالي</button></div>
+    <div id="tools">
+      <button id="bHl" title="تظليل">🖍</button>
+      <button id="bUndo" title="تراجع" hidden>↩</button>
+      <button id="bTh" title="المظهر">🌓</button>
+      <button id="bZm" title="تكبير">🔍</button>
+      <button id="bBm" title="علامة">☆</button>
+      <button id="bMore" title="المزيد">☰</button>
+    </div>
+  </div>
+  <div id="sheet" hidden><div id="sp"></div></div>
+</section>
+<div id="toast" hidden></div>
+
+<script src="pdf.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
+
+/* ===== التخزين ===== */
+let meta={books:{},theme:'day',rtl:true};
+try{const m=JSON.parse(localStorage.getItem('qr_meta'));if(m&&m.books)meta=Object.assign(meta,m)}catch(e){}
+const saveMeta=()=>{try{localStorage.setItem('qr_meta',JSON.stringify(meta))}catch(e){}};
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('qr',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function dbPut(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function dbGet(k){const d=await idb();return new Promise((ok,no)=>{const q=d.transaction('pdf').objectStore('pdf').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function dbDel(k){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+
+/* ===== المظهر ===== */
+const THEMES=['day','sepia','night'],TN={day:'نهاري',sepia:'مريح للعين',night:'ليلي'};
+function applyTheme(){document.body.dataset.t=meta.theme}
+function cycleTheme(){meta.theme=THEMES[(THEMES.indexOf(meta.theme)+1)%3];applyTheme();saveMeta();toast('المظهر: '+TN[meta.theme]);drawHL()}
+$('th1').onclick=cycleTheme;$('bTh').onclick=cycleTheme;
+
+/* ===== المكتبة ===== */
+function drawLib(){
+  const box=$('books');box.innerHTML='';
+  const ids=Object.keys(meta.books).sort((a,b)=>meta.books[b].t-meta.books[a].t);
+  if(!ids.length){box.innerHTML='<div id="empty">📚<br>لا توجد ملفات بعد<br>اضغط «إضافة ملف PDF» لاختيار المصحف</div>';return}
+  ids.forEach(id=>{
+    const b=meta.books[id],d=document.createElement('div');d.className='book';
+    const pc=Math.round(b.last/b.pages*100);
+    d.innerHTML='<div class="i"><b></b><small>صفحة '+b.last+' من '+b.pages+' · '+pc+'%</small><div class="bar"><i style="width:'+pc+'%"></i></div></div><button class="x">🗑</button>';
+    d.querySelector('b').textContent=b.name;
+    d.querySelector('.i').onclick=()=>openBook(id);
+    d.querySelector('.x').onclick=async()=>{if(confirm('حذف «'+b.name+'» مع تظليله وعلاماته؟')){await dbDel(id);delete meta.books[id];saveMeta();drawLib()}};
+    box.append(d)})}
+
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  toast('جاري الاستيراد…');
+  try{
+    const buf=await f.arrayBuffer();
+    const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+    const dup=Object.keys(meta.books).find(k=>meta.books[k].name===f.name.replace(/\.pdf$/i,'')&&meta.books[k].size===f.size);
+    if(dup){openBook(dup);return}
+    const id='b'+Date.now();
+    await dbPut(id,buf);
+    meta.books[id]={name:f.name.replace(/\.pdf$/i,''),size:f.size,pages:doc.numPages,last:1,zoom:1,hl:{},bm:[],t:Date.now()};
+    saveMeta();drawLib();openBook(id)
+  }catch(err){toast('تعذّر فتح الملف')}};
+
+/* ===== القارئ ===== */
+let pdf=null,bid=null,B=null,cur=1,zoom=1,rt=0,task=null,hlMode=false,color='#fde047',drag=null,wake=null;
+const COLORS=['#fde047','#4ade80','#f472b6','#60a5fa'];
+const cv=$('cv'),hl=$('hl'),stage=$('stage'),wrap=$('wrap');
+
+async function openBook(id){
+  toast('جاري الفتح…');
+  try{
+    const buf=await dbGet(id);if(!buf)throw 0;
+    pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+  }catch(e){toast('تعذّر فتح الملف');return}
+  bid=id;B=meta.books[id];cur=Math.min(Math.max(B.last,1),pdf.numPages);zoom=B.zoom||1;
+  $('ttl').textContent=B.name;$('sl').max=pdf.numPages;
+  $('lib').hidden=true;$('rd').hidden=false;
+  history.pushState({r:1},'');
+  hlMode=false;updTools();keepAwake();render()}
+
+function closeBook(){
+  if($('rd').hidden)return;
+  B.last=cur;B.zoom=zoom;saveMeta();
+  if(pdf){pdf.destroy();pdf=null}
+  $('rd').hidden=true;$('lib').hidden=false;$('sheet').hidden=true;
+  if(wake){wake.release();wake=null}
+  drawLib()}
+$('back').onclick=()=>history.back();
+window.addEventListener('popstate',()=>{if(!$('sheet').hidden)$('sheet').hidden=true;else closeBook()});
+
+async function keepAwake(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('rd').hidden)keepAwake()});
+
+async function render(){
+  if(!pdf)return;
+  const tk=++rt;
+  if(task){try{task.cancel()}catch(e){}try{await task.promise}catch(e){}}
+  if(tk!==rt)return;
+  const page=await pdf.getPage(cur);
+  const v1=page.getViewport({scale:1});
+  const aw=stage.clientWidth,ah=stage.clientHeight;
+  if(!aw||!ah)return;
+  const fit=Math.min(aw/v1.width,ah/v1.height)*zoom;
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  const vp=page.getViewport({scale:fit*dpr});
+  cv.width=hl.width=Math.floor(vp.width);cv.height=hl.height=Math.floor(vp.height);
+  wrap.style.width=(v1.width*fit)+'px';wrap.style.height=(v1.height*fit)+'px';
+  task=page.render({canvasContext:cv.getContext('2d'),viewport:vp});
+  try{await task.promise}catch(e){return}
+  if(tk!==rt)return;
+  drawHL();upd()}
+
+function upd(){
+  $('pg').textContent=cur+' / '+pdf.numPages;$('sl').value=cur;
+  $('bBm').textContent=B.bm.includes(cur)?'★':'☆';
+  B.last=cur;B.zoom=zoom;clearTimeout(upd.t);upd.t=setTimeout(saveMeta,600)}
+
+function go(n){if(!pdf)return;n=Math.min(Math.max(n,1),pdf.numPages);if(n!==cur){cur=n;stage.scrollTo(0,0);render()}}
+$('next').onclick=()=>go(cur+1);$('prev').onclick=()=>go(cur-1);
+$('sl').oninput=e=>go(+e.target.value);
+new ResizeObserver(()=>{clearTimeout(render.t);render.t=setTimeout(render,120)}).observe(stage);
+
+/* تقليب بالسحب ولمسة لإخفاء الأشرطة */
+let ts=null;
+stage.addEventListener('touchstart',e=>{ts=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(!ts||hlMode)return;
+  const t=e.changedTouches[0],dx=t.clientX-ts.x,dy=t.clientY-ts.y;
+  if(Math.abs(dx)<10&&Math.abs(dy)<10&&Date.now()-ts.t<300){
+    const h=$('top').hidden=!$('top').hidden;$('bot').hidden=h;
+  }else if(zoom===1&&Math.abs(dx)>60&&Math.abs(dy)<60){
+    go(cur+((dx>0)===meta.rtl?1:-1))}
+  ts=null});
+
+/* التظليل */
+const hls=()=>(B.hl[cur]=B.hl[cur]||[]);
+function drawHL(){
+  const c=hl.getContext('2d');c.clearRect(0,0,hl.width,hl.height);
+  if(!B)return;c.globalAlpha=.4;
+  const draw=r=>{c.fillStyle=r.c;c.fillRect(r.x*hl.width,r.y*hl.height,r.w*hl.width,r.h*hl.height)};
+  (B.hl[cur]||[]).forEach(draw);
+  if(drag){const x=Math.min(drag.x0,drag.x1),y=Math.min(drag.y0,drag.y1);draw({x,y,w:Math.abs(drag.x1-drag.x0),h:Math.abs(drag.y1-drag.y0),c:color})}}
+const pt=e=>{const r=hl.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+hl.addEventListener('pointerdown',e=>{if(!hlMode)return;e.preventDefault();hl.setPointerCapture(e.pointerId);const[x,y]=pt(e);drag={x0:x,y0:y,x1:x,y1:y}});
+hl.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e);drag.x1=x;drag.y1=y;drawHL()});
+hl.addEventListener('pointerup',()=>{
+  if(!drag)return;
+  const w=Math.abs(drag.x1-drag.x0),h=Math.abs(drag.y1-drag.y0);
+  if(w>.02&&h>.004)hls().push({x:Math.min(drag.x0,drag.x1),y:Math.min(drag.y0,drag.y1),w,h,c:color});
+  drag=null;drawHL();saveMeta()});
+
+function updTools(){
+  $('rd').classList.toggle('hlmode',hlMode);
+  $('bHl').classList.toggle('on',hlMode);$('bUndo').hidden=!hlMode;$('cols').hidden=!hlMode;
+  $('cols').innerHTML='';
+  COLORS.forEach(c=>{const i=document.createElement('i');i.style.background=c;if(c===color)i.className='on';i.onclick=()=>{color=c;updTools()};$('cols').append(i)})}
+$('bHl').onclick=()=>{hlMode=!hlMode;if(hlMode){zoom===1||toast('التظليل أدق عند الحجم الأصلي')}updTools()};
+$('bUndo').onclick=()=>{hls().pop();drawHL();saveMeta()};
+
+/* تكبير وعلامات وقائمة */
+const ZS=[1,1.5,2,3];
+$('bZm').onclick=()=>{zoom=ZS[(ZS.indexOf(zoom)+1)%ZS.length];toast('التكبير ×'+zoom);render()};
+$('bBm').onclick=()=>{const i=B.bm.indexOf(cur);i<0?B.bm.push(cur):B.bm.splice(i,1);B.bm.sort((a,b)=>a-b);saveMeta();upd();toast(i<0?'تمت إضافة علامة':'أُزيلت العلامة')};
+
+function openSheet(){
+  const sp=$('sp');
+  sp.innerHTML='<h3>الانتقال والعلامات</h3><div class="go"><input type="number" id="gi" inputmode="numeric" placeholder="رقم الصفحة (1 - '+pdf.numPages+')"><button id="gb">اذهب</button></div><div class="row2"><button id="dir"></button><button id="clr">مسح تظليل هذه الصفحة</button></div><h3>⭐ العلامات</h3><div id="bml"></div>';
+  $('gb').onclick=()=>{const n=parseInt($('gi').value);if(n){history.back();go(n)}};
+  $('dir').textContent='اتجاه التقليب: '+(meta.rtl?'من اليسار لليمين (مصحف)':'من اليمين لليسار');
+  $('dir').onclick=()=>{meta.rtl=!meta.rtl;saveMeta();openSheet()};
+  $('clr').onclick=()=>{B.hl[cur]=[];saveMeta();drawHL();toast('تم المسح')};
+  const l=$('bml');
+  if(!B.bm.length)l.innerHTML='<div class="bm" style="color:var(--mu)">لا توجد علامات بعد — اضغط ☆</div>';
+  B.bm.forEach(p=>{const d=document.createElement('div');d.className='bm';
+    d.innerHTML='<span>صفحة '+p+'</span><button class="x" style="color:#dc2626">حذف</button>';
+    d.firstChild.onclick=()=>{history.back();go(p)};
+    d.querySelector('.x').onclick=e=>{e.stopPropagation();B.bm=B.bm.filter(q=>q!==p);saveMeta();upd();openSheet()};
+    l.append(d)});
+  if(!$('sheet').hidden)return;
+  $('sheet').hidden=false;history.pushState({s:1},'')}
+$('bMore').onclick=openSheet;
+$('sheet').onclick=e=>{if(e.target===$('sheet'))history.back()};
+
+applyTheme();drawLib();
+</script>
+</body>
+</html>
